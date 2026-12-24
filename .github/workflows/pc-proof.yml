@@ -1,0 +1,40 @@
+# Fork-only proof, never sent upstream. scripts/fork_proof.py --kit go fills the @...@ and pushes this file alone to a new
+# branch of our fork, beside proof_kit.py (its docstring says what each part checks).
+name: pc-proof
+on:
+  push:
+    branches: ["pc/caza153-FN1b-proof"]
+permissions:
+  contents: read
+env:
+  KIT: go
+  BASE: "7a6a230cc869dd8a047167dacccc23ddcca30310"
+  RED: "c59c298b00114881dc1588ee6733140c01b74aae"
+  GREEN: "e141379c96ef5b714e3d4a821dedfd5387da79c1"
+  REVERT: "1418354ce68477843ab99eff1061d551d056ef74"
+  MUTATION: "ef92ddd0f9d707f947311c58020d08c8a984add8"
+  SETUP: "make build && find test/cases -mindepth 1 -maxdepth 1 ! -name verb-fraction -exec rm -rf {} +"
+  RUNNER: "go test -v -count=1"
+  TEST: "regression_test.go"
+  REASON: "parse .null. as number"
+  REPEAT: "10"
+  SUITE: "git checkout -q -- test/cases && make unit-test && test/../mlr regtest -S"
+  CASES: "cases.sh"
+jobs:
+  proof:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["alone", "suite-red", "suite-green", "cases"]
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: kit, persist-credentials: false}
+      - uses: actions/checkout@v7
+        with: {path: src, ref: "e141379c96ef5b714e3d4a821dedfd5387da79c1", fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-go@v7
+        with: {go-version: "", go-version-file: src/go.mod, cache-dependency-path: src/go.sum}
+      - run: /usr/bin/python3 -X utf8 "$GITHUB_WORKSPACE/kit/proof_kit.py" "${{ matrix.part }}"
+        working-directory: src
