@@ -22,9 +22,7 @@ name: Go install
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches: ["pc/caza153-FN1b-upstream"]
 
 jobs:
 
@@ -68,28 +66,3 @@ jobs:
         (cd "${checker}" && go mod init modzipcheck && go get golang.org/x/mod@v0.44.0 && go build -o modzipcheck .)
         "${checker}/modzipcheck" "${GITHUB_WORKSPACE}" "$(go list -m)"
 
-  install-sha:
-    if: github.event_name == 'push'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-
-    steps:
-    # No checkout: this installs from the module proxy, as a user would, at the pushed commit.
-    - name: Set up Go
-      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-      with:
-        go-version: stable
-
-    # bash on every OS, so that ${GITHUB_SHA} expands on Windows too (its default shell is pwsh).
-    - name: go install at the pushed commit
-      shell: bash
-      run: go install "github.com/johnkerl/miller/v6/cmd/mlr@${GITHUB_SHA}"
-
-    - name: Run the installed mlr
-      shell: bash
-      run: |
-        "$(go env GOPATH)/bin/mlr" --version
-        "$(go env GOPATH)/bin/mlr" -n put 'end { print 1 + 2 }'

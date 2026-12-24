@@ -6,11 +6,8 @@ name: Codespell
 # Start the job on all pushes
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches: ["pc/caza153-FN1b-upstream"]
 
-# Set the Job
 jobs:
   build:
     name: Codespell

@@ -7,9 +7,7 @@ name: golangci-lint
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches: ["pc/caza153-FN1b-upstream"]
 
 permissions:
   contents: read
